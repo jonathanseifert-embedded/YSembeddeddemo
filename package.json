@@ -1,0 +1,32 @@
+{
+  "name": "yardstik-integration-advisor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "npm run index && next build",
+    "start": "next start",
+    "index": "tsx scripts/build-index.ts",
+    "typecheck": "tsc --noEmit",
+    "scenarios": "tsx tests/scenarios.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
