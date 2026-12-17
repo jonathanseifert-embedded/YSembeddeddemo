@@ -1,7 +1,11 @@
 import { createRoot } from "react-dom/client";
 import { Builder } from "../app/builder/Builder";
-import logoSvg from "../public/yardstik-logo.svg";
-import logoPng from "../public/yardstik-logo-black.png";
+import logoSvgImport from "../public/yardstik-logo.svg";
+import logoPngImport from "../public/yardstik-logo-black.png";
+
+// esbuild inlines these as data-URL strings (Next.js types image imports differently).
+const logoSvg = logoSvgImport as unknown as string;
+const logoPng = logoPngImport as unknown as string;
 
 function Header() {
   return (
