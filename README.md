@@ -1,4 +1,34 @@
-# Yardstik Integration Advisor
+# Yardstik Integration Builder and Advisor
+
+Two tools in one small Next.js app:
+
+- **Integration builder** (`/`, needs no API key or configuration). Visitors pick how candidate data is collected, how reports are viewed and who pays, plus a few extras. The page assembles a plan from Yardstik's guides and API reference for exactly those choices (process, field tables, API calls in order, sample requests, status reference, white-labeling, FAQ, questions to confirm with Yardstik) and downloads it as a PDF. The PDF is generated in the visitor's browser.
+- **AI advisor** (`/advisor`, needs a Claude API key). A chat that recommends Connect, Embed or Build from free text and screenshots. Until the key and access code are configured, the page says it isn't set up yet and points to the builder.
+
+## Integration builder
+
+| Choice | Options | Level |
+|---|---|---|
+| Candidate information | Yardstik intake form embedded in your product · your own UI, sent by API | |
+| Viewing reports | Link out to the Yardstik app · embedded report in your product | |
+| | intake form + link out | Connect |
+| | intake form + embedded report | Embed |
+| | own UI/API + embedded report | Build |
+| | own UI/API + link out | Not documented: the page says so and doesn't generate a plan |
+| Who pays | Client (`paid_by: account`) · candidate (`paid_by: candidate`) | Candidate-paid with Build shows a warning (no documented path) |
+| Extras | MVR fields (Build), sample API requests, status reference, webhook list, FAQ | |
+
+The content lives in `lib/builder/document.ts`, written from `sources/` (the guides, `decisions.md`, `white-label.md`) and the API spec; every docs link is resolved from the spec, so a renamed operation fails the test. The page preview is `app/builder/DocPreview.tsx`; the PDF layout is `app/builder/PdfDocument.tsx` (`@react-pdf/renderer`, built-in Helvetica/Courier). When you change a guide, update `document.ts` too.
+
+Test every combination and render each PDF to `tests/output/`:
+
+```bash
+npm run test:builder
+```
+
+The test checks that each level lists exactly its own endpoints and none of the others', that undocumented combinations are blocked, that every docs link exists in the spec, that no price appears, and that the PDFs contain no unrenderable characters.
+
+## AI advisor
 
 A one-page, shareable chat that helps prospects and partners choose a Yardstik integration level (**Connect**, **Embed** or **Build**) and see what building it involves. Visitors answer three quick questions or describe their build (optionally with screenshots), and get a recommendation grounded only in Yardstik's implementation guides and API reference.
 
@@ -9,8 +39,11 @@ A one-page, shareable chat that helps prospects and partners choose a Yardstik i
 ## How it works
 
 ```
-app/page.tsx              Chat UI: access gate, intake chips, free text, attachments, streaming, choice buttons
-app/client-utils.ts       Intake questions, in-browser image downscaling, [[choices: …]] parsing
+app/page.tsx              Integration builder (no key needed)
+app/builder/              Builder preview and PDF layout
+lib/builder/              Builder content (document.ts), types, inline markup
+app/advisor/page.tsx      Chat UI: access gate, intake chips, free text, attachments, streaming, choice buttons
+app/advisor/client-utils.ts  Intake questions, in-browser image downscaling, [[choices: …]] parsing
 app/api/unlock/route.ts   Checks the access code, sets a signed httpOnly cookie (7 days)
 app/api/chat/route.ts     Cookie check → validation and caps → rate limits → streams the advisor's reply
 lib/advisor.ts            Claude call: streaming, lookup-tool loop, refusal fallback, usage logging
@@ -46,7 +79,7 @@ Fill in `.env.local` (see the table below), then:
 npm run dev
 ```
 
-Open http://localhost:3000 and enter your `ACCESS_CODE`. Without Upstash variables, rate limits are kept in memory, which is fine locally.
+Open http://localhost:3000 for the builder, and http://localhost:3000/advisor for the chat (enter your `ACCESS_CODE`). The builder works with an empty `.env.local`. Without Upstash variables, rate limits are kept in memory, which is fine locally.
 
 To check a production build:
 
@@ -74,8 +107,8 @@ Fixed caps (in `lib/config.ts`): 4,000 characters per message; up to 3 files per
 
 1. Push this repository to GitHub (it already is, if you're reading this there).
 2. In Vercel: **Add New → Project**, import the repository. The framework preset is detected as Next.js; keep the defaults.
-3. Before the first deploy, open **Environment Variables** and add `ANTHROPIC_API_KEY`, `ACCESS_CODE` and `SESSION_SECRET` (Production, and Preview if you use preview links).
-4. Add rate-limit storage: **Storage → Create Database → Upstash for Redis** (from the Marketplace), connect it to the project. It sets the Redis URL and token variables for you. Alternatively create a free database at upstash.com and paste `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` yourself.
+3. To deploy only the builder, skip this step: it needs no environment variables. For the advisor, open **Environment Variables** and add `ANTHROPIC_API_KEY`, `ACCESS_CODE` and `SESSION_SECRET` (Production, and Preview if you use preview links), then redeploy.
+4. For the advisor, add rate-limit storage: **Storage → Create Database → Upstash for Redis** (from the Marketplace), connect it to the project. It sets the Redis URL and token variables for you. Alternatively create a free database at upstash.com and paste `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` yourself.
 5. **Deploy.** Share the production URL and the access code with your visitors.
 6. Check it: open the URL, enter the code, run one question. In **Logs**, each turn prints a `turn {...}` line with token usage; from the second turn on, `cache_read_input_tokens` should be well above zero.
 
@@ -95,7 +128,8 @@ Everything the assistant says comes from `sources/`. After any change, run `npm 
 | Level definitions, billing, intake, known contradictions | `sources/decisions.md` | When Yardstik resolves one of the listed contradictions, delete it from the list (and fix the guide if needed). |
 | White-labeling | `sources/white-label.md` | Once Yardstik compliance has confirmed this content, remove the "Status" paragraph at the top and the matching caveat rule in `lib/prompt.ts` ("subject to confirmation"). |
 | The assistant's behaviour and answer format | `lib/prompt.ts` (`INSTRUCTIONS`) | |
-| The three intake questions on the page | `app/client-utils.ts` (`INTAKE`) and the matching text in `sources/decisions.md` and `lib/prompt.ts` | |
+| Builder content (process text, field tables, sample requests, FAQ) | `lib/builder/document.ts` | Then run `npm run test:builder`. |
+| The three intake questions on the advisor page | `app/advisor/client-utils.ts` (`INTAKE`) and the matching text in `sources/decisions.md` and `lib/prompt.ts` | |
 
 Then re-run the scenarios (below) to check nothing regressed.
 

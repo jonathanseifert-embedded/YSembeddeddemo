@@ -15,6 +15,9 @@ const json = (body: unknown, status: number) => Response.json(body, { status });
  * new visitor message. Streams newline-delimited JSON events (see AdvisorEvent).
  */
 export async function POST(req: Request) {
+  if (!process.env.ANTHROPIC_API_KEY || !process.env.ACCESS_CODE || !process.env.SESSION_SECRET) {
+    return json({ error: "The advisor isn't set up yet." }, 503);
+  }
   const jar = await cookies();
   const visitor = verifySession(jar.get(COOKIE)?.value);
   if (!visitor) return json({ error: "Please enter the access code.", locked: true }, 401);

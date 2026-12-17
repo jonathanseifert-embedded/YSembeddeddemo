@@ -6,3 +6,4 @@ node_modules/
 next-env.d.ts
 tests/transcripts/*.raw.json
 tsconfig.tsbuildinfo
+tests/output/

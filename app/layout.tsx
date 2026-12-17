@@ -7,8 +7,8 @@ const roboto = Roboto({ subsets: ["latin"], weight: ["400", "500", "700"], varia
 const code = Source_Code_Pro({ subsets: ["latin"], weight: ["400"], variable: "--font-code" });
 
 export const metadata: Metadata = {
-  title: "Yardstik Integration Advisor",
-  description: "Find the Yardstik integration level that fits your platform: Connect, Embed or Build.",
+  title: "Yardstik Integration Builder",
+  description: "Plan a Yardstik integration (Connect, Embed or Build) and download the process and API calls as a PDF.",
   robots: { index: false, follow: false },
   icons: { icon: "https://app.yardstik.com/favicon.ico" },
 };

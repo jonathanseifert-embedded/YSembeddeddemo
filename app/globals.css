@@ -125,3 +125,62 @@ h1, h2, h3, .heading {
 }
 .card input:focus { border-color: var(--ys-purple); outline: none; }
 @media (max-width: 560px) { .header .title { display: none; } .msg.user .bubble { max-width: 95%; } }
+
+/* ---------- Navigation ---------- */
+.nav { display: flex; gap: 4px; margin-left: 8px; border-left: 1px solid #444; padding-left: 12px; }
+.nav a { color: #cfd4da; font-size: 14px; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+.nav a:hover { color: #fff; text-decoration: none; background: #1d1d1d; }
+.nav a.on { color: #fff; font-family: var(--font-heading), Oswald, sans-serif; font-weight: 500; font-size: 15px; letter-spacing: 0.02em; }
+
+/* ---------- Integration builder ---------- */
+.builder { flex: 1; display: grid; grid-template-columns: 380px 1fr; min-height: 0; }
+.panel { overflow-y: auto; background: #fff; border-right: 1px solid var(--ys-border); padding: 22px 20px 28px; }
+.panel-title { font-size: 22px; margin: 0 0 6px; }
+.panel .hint { margin: 0 0 14px; }
+.hint.small { font-size: 12px; margin-top: 12px; }
+.choice { border: 0; padding: 0; margin: 0 0 18px; }
+.choice legend { font-weight: 500; color: var(--ys-ink); margin-bottom: 8px; padding: 0; }
+.option {
+  display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--ys-border-strong); border-radius: var(--radius);
+  padding: 10px 12px; margin-bottom: 8px; cursor: pointer; background: #fff;
+}
+.option:hover { border-color: var(--ys-purple); }
+.option.on { border-color: var(--ys-purple); background: var(--ys-purple-tint); box-shadow: inset 0 0 0 1px var(--ys-purple); }
+.option input { accent-color: var(--ys-purple); margin-top: 3px; }
+.option-title { display: block; font-weight: 500; color: var(--ys-ink); }
+.option-detail { display: block; font-size: 13px; color: var(--ys-slate); margin-top: 2px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 6px; cursor: pointer; }
+.check input { accent-color: var(--ys-purple); }
+.levelbox { border-radius: var(--radius); background: var(--ys-bg); border: 1px solid var(--ys-border); padding: 12px 14px; margin-bottom: 12px; }
+.levelbox .levelname { font-family: var(--font-heading), Oswald, sans-serif; font-weight: 600; font-size: 22px; color: var(--ys-purple); }
+.levelbox .hint { margin: 2px 0 0; }
+.levelbox.bad .levelname { color: var(--ys-danger); font-size: 18px; }
+.levelwarn { margin-top: 8px; font-size: 13px; color: var(--ys-danger); }
+.primary.wide { width: 100%; padding: 11px 16px; font-size: 15px; }
+
+.preview { overflow-y: auto; padding: 28px 32px 48px; }
+.doc { background: #fff; border: 1px solid var(--ys-border); border-radius: 10px; padding: 32px 40px; max-width: 900px; margin: 0 auto; }
+.doc-kicker { color: var(--ys-purple); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.doc h1 { font-size: 30px; margin: 4px 0 14px; }
+.doc h2 { font-size: 21px; margin-top: 30px; }
+.doc .source { font-size: 12px; color: var(--ys-muted); margin: -2px 0 8px; }
+.doc table { display: table; width: 100%; }
+.doc .tablewrap { overflow-x: auto; }
+.summary th { width: 28%; background: none !important; }
+.callout { border-radius: 0 6px 6px 0; padding: 10px 14px; margin: 10px 0; border-left: 3px solid var(--ys-purple); background: var(--ys-bg); }
+.callout.warn { border-left-color: var(--ys-danger); background: #fdf0f0; }
+.callout strong { display: block; color: var(--ys-ink); margin-bottom: 2px; }
+.codeblock { margin: 10px 0; }
+.codetitle { font-size: 13px; font-weight: 500; color: var(--ys-ink); margin-bottom: 4px; }
+.codeblock pre { margin: 0; font-size: 12.5px; }
+.doc-foot { font-size: 12px; color: var(--ys-muted); border-top: 1px solid var(--ys-border); padding-top: 10px; margin-top: 28px; }
+.empty { max-width: 560px; margin: 60px auto; text-align: center; color: var(--ys-slate); }
+
+@media (max-width: 900px) {
+  .builder { grid-template-columns: 1fr; overflow-y: auto; }
+  .panel, .preview { overflow: visible; }
+  .panel { border-right: 0; border-bottom: 1px solid var(--ys-border); }
+  .preview { padding: 16px 12px 40px; }
+  .doc { padding: 20px 18px; }
+  .nav a:not(.on) { display: none; }
+}

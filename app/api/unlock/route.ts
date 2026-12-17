@@ -6,12 +6,17 @@ export const runtime = "nodejs";
 
 /** GET: is this browser already unlocked? */
 export async function GET() {
+  const configured = Boolean(process.env.ANTHROPIC_API_KEY && process.env.ACCESS_CODE && process.env.SESSION_SECRET);
+  if (!configured) return Response.json({ configured: false, unlocked: false });
   const jar = await cookies();
-  return Response.json({ unlocked: verifySession(jar.get(COOKIE)?.value) !== null });
+  return Response.json({ configured: true, unlocked: verifySession(jar.get(COOKIE)?.value) !== null });
 }
 
 /** POST {code}: check the shared access code and set a signed, httpOnly session cookie. */
 export async function POST(req: Request) {
+  if (!process.env.ACCESS_CODE || !process.env.SESSION_SECRET) {
+    return Response.json({ error: "The advisor isn't set up yet." }, { status: 503 });
+  }
   if (!(await checkUnlockLimit(clientIp(req)))) {
     return Response.json({ error: "Too many attempts. Please wait a few minutes." }, { status: 429 });
   }

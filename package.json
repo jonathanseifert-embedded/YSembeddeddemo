@@ -9,10 +9,12 @@
     "start": "next start",
     "index": "tsx scripts/build-index.ts",
     "typecheck": "tsc --noEmit",
-    "scenarios": "tsx tests/scenarios.ts"
+    "scenarios": "tsx tests/scenarios.ts",
+    "test:builder": "tsx tests/builder.test.tsx"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
+    "@react-pdf/renderer": "^4.9.2",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
     "next": "^16.5.2",
