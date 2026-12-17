@@ -1,5 +1,5 @@
 export type Intake = "yardstik_form" | "api";
-export type ReportView = "link_out" | "embedded";
+export type ReportView = "link_out" | "embedded" | "api_data";
 export type Billing = "client" | "candidate";
 
 export type Selection = {
@@ -31,7 +31,10 @@ export type Section = { id: string; title: string; source?: string; blocks: Bloc
 export type BuiltDocument = {
   title: string;
   level: "Connect" | "Embed" | "Build" | null;
+  /** Display name, e.g. "Build (API report data)". */
+  levelLabel: string;
   levelTitle: string;
+  fileSlug: string;
   summary: { label: string; value: string }[];
   warnings: { title: string; text: string }[];
   sections: Section[];

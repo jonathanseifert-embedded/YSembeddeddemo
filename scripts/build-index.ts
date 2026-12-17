@@ -21,15 +21,20 @@ const read = (p: string) => fs.readFileSync(path.join(SRC, p), "utf8").trim();
 
 // Endpoints each guide names explicitly (by operationId). Keep in step with sources/guides/*.md.
 const LEVEL_USES: Record<string, string[]> = {
-  getPackages: ["Connect", "Embed", "Build"],
-  createSubaccount: ["Connect", "Embed", "Build"],
-  createAccountUser: ["Connect", "Embed", "Build"],
-  createCandidate: ["Connect", "Embed", "Build"],
-  postReport: ["Connect", "Embed", "Build"],
-  getReportById: ["Connect", "Embed", "Build"],
+  getPackages: ["Connect", "Embed", "Build", "Build (API report data)"],
+  createSubaccount: ["Connect", "Embed", "Build", "Build (API report data)"],
+  createAccountUser: ["Connect", "Embed", "Build", "Build (API report data) (optional)"],
+  createCandidate: ["Connect", "Embed", "Build", "Build (API report data)"],
+  postReport: ["Connect", "Embed", "Build", "Build (API report data)"],
+  getReportById: ["Connect", "Embed", "Build", "Build (API report data)"],
   getWebToken: ["Embed", "Build"],
-  getConsents: ["Build"],
-  patchCandidateById: ["Build"],
+  getConsents: ["Build", "Build (API report data)"],
+  patchCandidateById: ["Build", "Build (API report data)"],
+  updateAccountLogo: ["Build (API report data)"],
+  proceedACandidateReport: ["Build (API report data)"],
+  createAAReportById: ["Build (API report data)"],
+  cancelAAReportById: ["Build (API report data)"],
+  getReportDocuments: ["Build (API report data) (if packages collect documents)"],
 };
 
 function deref(node: Json, seen = new Set<string>()): Json {
@@ -185,6 +190,7 @@ const knowledge = {
     connect: read("guides/connect.md"),
     embed: read("guides/embed.md"),
     build: read("guides/build.md"),
+    build_api_reports: read("guides/build-api-reports.md"),
     decisions: read("decisions.md"),
     white_label: read("white-label.md"),
     api_index: indexLines.join("\n"),

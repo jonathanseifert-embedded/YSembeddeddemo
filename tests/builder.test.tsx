@@ -32,12 +32,16 @@ const known = new Set([
 const EXPECT: Record<string, { has: string[]; not: string[] }> = {
   Connect: { has: ["POST /sub_accounts", "POST /candidates", "POST /reports", "meta.report_url", "allow_invitation"], not: ["web_tokens", "account_candidate_consented", "GET /consents", "embeddable-sdk"] },
   Embed: { has: ["POST /web_tokens", "embeddable-sdk", "meta.apply"], not: ["account_candidate_consented", "GET /consents", "meta.report_url"] },
-  Build: { has: ["account_candidate_consented", "GET /consents", "PATCH /candidates", "POST /web_tokens", "create_api_key", "ssn"], not: ["meta.apply", "meta.report_url"] },
+  Build: { has: ["account_candidate_consented", "GET /consents", "PATCH /candidates", "POST /web_tokens", "create_api_key", "ssn"], not: ["meta.apply", "meta.report_url", "approve_by_report", "adverse_actions"] },
+  "Build (API report data)": {
+    has: ["account_candidate_consented", "GET /consents", "create_api_key", "approve_by_report", "POST /reports/{reportId}/adverse_actions", "PATCH /adverse_actions/{adverse_action_id}/cancel", "adverse_action_reasons", "Storing and displaying report data", "intake_fields", "external_id", "111-22-3333"],
+    not: ["web_tokens", "embeddable-sdk", "meta.apply", "meta.report_url"],
+  },
 };
 
 async function main() {
   const intakes: Intake[] = ["yardstik_form", "api"];
-  const views: ReportView[] = ["link_out", "embedded"];
+  const views: ReportView[] = ["link_out", "embedded", "api_data"];
   const bills: Billing[] = ["client", "candidate"];
   let rendered = 0;
 
@@ -49,14 +53,14 @@ async function main() {
           const sel: Selection = { intake, reportView, billing, mvr, includeRequests: true, includeStatuses: true, includeFaq: true, includeWebhookList: true };
           const name = `${intake}+${reportView}+${billing}${mvr ? "+mvr" : ""}`;
           const level = levelFor(sel);
-          if (intake === "api" && reportView === "link_out") {
+          if ((intake === "api" && reportView === "link_out") || (intake === "yardstik_form" && reportView === "api_data")) {
             check(level === null && unsupportedReason(sel) !== null, `${name}: should be blocked as undocumented`);
             console.log(`${name}: blocked (not a documented level) ✓`);
             continue;
           }
           const doc = buildDocument(sel, new Date("2026-12-17"));
           const all = JSON.stringify(doc);
-          const exp = EXPECT[doc.level!];
+          const exp = EXPECT[doc.levelLabel];
           // "not" applies to the build steps and API calls; the questions list may name other levels' fields.
           const buildSteps = JSON.stringify(doc.sections.filter((s) => ["client", "ordering", "viewing", "api"].includes(s.id)));
           for (const h of exp.has) check(all.includes(h), `${name}: missing "${h}"`);
@@ -64,6 +68,7 @@ async function main() {
           const pb = billing === "client" ? "account" : "candidate";
           check(all.includes("Your choice: `" + pb + "`") && all.includes(`\\"paid_by\\": \\"${pb}\\"`), `${name}: paid_by value`);
           check((doc.level === "Build" && billing === "candidate") === doc.warnings.length > 0, `${name}: warning presence`);
+          check(doc.title.includes(doc.levelLabel), `${name}: title names the level`);
           if (intake === "api") check(all.includes("driver_license_number") , `${name}: licence fields mentioned`);
           for (const url of all.match(/https:\/\/developer\.yardstik\.com[^)\s"\\]*/g) ?? []) {
             check(known.has(url), `${name}: unknown docs link ${url}`);
@@ -79,7 +84,7 @@ async function main() {
           check(!/[↳→≤›]/.test(text), `${name}: unrenderable symbol in PDF`);
           check(!text.includes("\uFFFD"), `${name}: replacement character in PDF`);
           rendered++;
-          console.log(`${name}: ${doc.level}, ${doc.sections.length} sections, ${pages} pages, ${(buf.length / 1024).toFixed(0)} KB ✓`);
+          console.log(`${name}: ${doc.levelLabel}, ${doc.sections.length} sections, ${pages} pages, ${(buf.length / 1024).toFixed(0)} KB ✓`);
         }
 
   // Toggles off: sections disappear.

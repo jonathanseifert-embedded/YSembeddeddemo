@@ -22,7 +22,8 @@ export const INTAKE = [
     question: "3. Where should your clients review reports and make decisions?",
     options: [
       { value: "yardstik", label: "They log in to Yardstik" },
-      { value: "ours", label: "Inside our product" },
+      { value: "ours", label: "Inside our product (Yardstik's embedded report)" },
+      { value: "api", label: "In our own report view, built from the API" },
     ],
   },
 ] as const;

@@ -9,6 +9,9 @@ Confirmed by Yardstik (2026-12-17). These clarify the guides; where they add det
 | Candidate data and consent | Yardstik intake form, embedded in the partner's product (iframe on the `meta.apply` URL) | Same as Connect | The partner's own UI; the partner captures FCRA disclosure and authorization using Yardstik's consent documents (Get Consents) and sends `account_candidate_consented: true` |
 | Client admin experience | Admins log in to Yardstik (app.yardstik.com) for all report review and decisions; the partner only embeds intake and shows statuses | Reports and decisions inside the partner's product through the embedded report (Embeddable SDK + JWT) | Same as Embed: full API management inside the partner's product |
 
+### Build variant: API report data
+Added by Yardstik (2026-12-17): Build can also be delivered with report data by API instead of the embedded report. The partner collects candidate data and consent as in Build, then reads results with Get Report and shows them in its own report view, and sends client admin decisions back by API: Proceed (PATCH /candidates/{candidateId}/approve_by_report), Pre-adverse (POST /reports/{reportId}/adverse_actions, with violations taken from each screening's adverse_action_reasons) and Cancel Adverse Action (PATCH /adverse_actions/{adverse_action_id}/cancel). Client admins never leave the partner's product and don't need Yardstik logins. The partner takes on requirements for storing and displaying consumer report data (access, accuracy, current data, security, retention, PDF copies). Source: the Build (API report data) guide. A Yardstik partner runs this model in production; never name partners or customers to visitors.
+
 Connect is defined by Yardstik as: the partner embeds only the intake, and the client company still has a Yardstik login for all admin work, rather than embedded or full API management.
 
 ## Billing (who pays for the screening)
@@ -24,7 +27,7 @@ The sources say nothing about prices, invoicing, or whether the platform or the 
 ## Intake questions
 1. Candidate data: collected in the visitor's own system (points to Build) or by the candidate directly to Yardstik through Yardstik's embedded intake form (points to Connect or Embed).
 2. Who pays: the client (`paid_by: account`) or the candidate (`paid_by: candidate`; rules out Build, see above).
-3. Admin experience: client admins log in to Yardstik for report review and decisions (Connect), or review and decide inside the visitor's product (Embed or Build).
+3. Admin experience: client admins log in to Yardstik for report review and decisions (Connect); review Yardstik's embedded report inside the visitor's product (Embed or Build); or see results in the visitor's own report view built from the API, with decisions sent by API (Build, API report data variant).
 
 ## Known contradictions and gaps (raise only when relevant; never pick a side)
 When one of these affects the visitor's plan, name it in a sentence and give them a ready-to-send question for their Yardstik contact, formatted as a quote block that starts with "Question for Yardstik:".

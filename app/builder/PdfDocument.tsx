@@ -144,7 +144,7 @@ export function PdfDocument({ doc, logoSrc }: { doc: BuiltDocument; logoSrc: str
       <Page size="LETTER" style={st.page}>
         <View style={st.band} fixed>
           <Image src={logoSrc} style={st.logo} />
-          <Text style={st.bandText}>Integration plan · {doc.level}</Text>
+          <Text style={st.bandText}>Integration plan · {doc.levelLabel}</Text>
         </View>
         <View style={st.footer} fixed>
           <Text>Generated {doc.generatedOn} from Yardstik's implementation guides and API reference. Confirm details with your Yardstik contact. Not legal advice.</Text>

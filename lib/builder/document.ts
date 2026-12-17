@@ -31,6 +31,7 @@ export const OPTION_TEXT = {
   reportView: {
     link_out: "Client admins open reports in the Yardstik app (link out, Yardstik login)",
     embedded: "Reports are shown inside your product (embedded report)",
+    api_data: "Report results come from the API and are shown in your own report view",
   },
   billing: {
     client: "Billed to the client (paid_by: account)",
@@ -41,7 +42,7 @@ export const OPTION_TEXT = {
 export function levelFor(s: Pick<Selection, "intake" | "reportView">): "Connect" | "Embed" | "Build" | null {
   if (s.intake === "yardstik_form" && s.reportView === "link_out") return "Connect";
   if (s.intake === "yardstik_form" && s.reportView === "embedded") return "Embed";
-  if (s.intake === "api" && s.reportView === "embedded") return "Build";
+  if (s.intake === "api" && (s.reportView === "embedded" || s.reportView === "api_data")) return "Build";
   return null;
 }
 
@@ -50,11 +51,22 @@ export const LEVEL_TITLES = {
   Embed: "Embedded Intake + Embedded Reports",
   Build: "Embedded Candidate Data + Embedded Reports",
 } as const;
+export const API_DATA_TITLE = "Embedded Candidate Data + API Report Data";
+
+/** Display name for a selection's level, including the Build API-report-data variant. */
+export function levelLabel(s: Pick<Selection, "intake" | "reportView">): string | null {
+  const level = levelFor(s);
+  if (!level) return null;
+  return level === "Build" && s.reportView === "api_data" ? "Build (API report data)" : level;
+}
 
 /** Why a combination cannot be generated, or null if it can. */
 export function unsupportedReason(s: Selection): string | null {
   if (levelFor(s) === null) {
-    return "Collecting candidate data in your own UI while client admins view reports in the Yardstik app isn't one of the documented integration levels. The Build guide pairs API candidate input with embedded reports. Choose the embedded report view, or ask your Yardstik contact whether this combination is supported.";
+    if (s.reportView === "api_data") {
+      return "Reading report results by API pairs with collecting candidate data in your own UI (Build, API report data). Pairing it with Yardstik's intake form isn't documented. Choose your own UI for candidate information, or ask your Yardstik contact whether this combination is supported.";
+    }
+    return "Collecting candidate data in your own UI while client admins view reports in the Yardstik app isn't one of the documented integration levels. The Build guides pair API candidate input with embedded reports or with report results by API. Choose one of those, or ask your Yardstik contact whether this combination is supported.";
   }
   return null;
 }
@@ -71,7 +83,9 @@ function request(method: string, path: string, body?: unknown, note?: string): s
 export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
   const level = levelFor(s);
   if (!level) throw new Error(unsupportedReason(s) ?? "Unsupported selection");
-  const G = `${level} guide`;
+  const apiData = s.reportView === "api_data";
+  const label = apiData ? "Build (API report data)" : level;
+  const G = `${label} guide`;
   const intakeForm = s.intake === "yardstik_form";
   const linkOut = s.reportView === "link_out";
   const isBuild = level === "Build";
@@ -96,7 +110,9 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
     blocks: [
       {
         type: "p",
-        text: `These choices match the **${level}** integration level, documented in Yardstik's "${LEVEL_TITLES[level]}" implementation guide.`,
+        text: apiData
+          ? `These choices match the **Build** integration level with **API report data**, documented in Yardstik's "${API_DATA_TITLE}" implementation guide: you collect candidate data and consent yourself, read report results from the API, show them in your own report view, and send client admin decisions back by API.`
+          : `These choices match the **${level}** integration level, documented in Yardstik's "${LEVEL_TITLES[level]}" implementation guide.`,
       },
       {
         type: "table",
@@ -113,7 +129,9 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
             "Your client's admins",
             linkOut
               ? "See report statuses in your product, then follow a link to the Yardstik application, log in, view the full report and make decisions there."
-              : "View the full report inside your product (Yardstik's embedded report) and make decisions (proceed or pre-adverse action) there.",
+              : apiData
+                ? "Review results in your own report view and make decisions there (proceed, pre-adverse, cancel adverse action); your product sends each decision to Yardstik by API. They never leave your product and don't need Yardstik logins."
+                : "View the full report inside your product (Yardstik's embedded report) and make decisions (proceed or pre-adverse action) there.",
           ],
           [
             "Billing",
@@ -210,6 +228,18 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
       ...(isBuild
         ? [{ type: "p", text: "The subaccount API key is returned in the Create Subaccount response, but it won't be active until the subaccount is credentialed." } as Block]
         : []),
+      ...(apiData
+        ? [
+            {
+              type: "p",
+              text: "Store the subaccount API key securely with the client record. In this flow it's also the key you use to read reports and submit client admin decisions, so keep it server-side only.",
+            } as Block,
+            {
+              type: "p",
+              text: `**Branding:** set each subaccount's logo with [Update the account logo](${op("updateAccountLogo")}) (\`POST /accounts/{accountId}/logo\`), authenticated as the subaccount. Candidate emails are co-branded with this logo; without one, emails send with no company branding.`,
+            } as Block,
+          ]
+        : []),
       {
         type: "callout",
         tone: "info",
@@ -223,11 +253,29 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
         type: "p",
         text: "Yardstik's onboarding team reviews the business/account info you submitted and marks the subaccount as credentialed — this is the status that activates the subaccount API key and unlocks the account. When the account is credentialed and active, Yardstik sends the `sub_account.active` webhook. Then enable the subaccount to begin ordering reports.",
       },
-      { type: "h3", text: "Create account users" },
-      {
-        type: "p",
-        text: `Once the subaccount is credentialed, call [Create an account user](${op("createAccountUser")}) (\`POST /accounts/{accountId}/users\`), using the subaccount's \`id\` as \`accountId\`, with the client admin's \`email_address\`, \`first_name\` and \`last_name\` (all required). ${userText}`,
-      },
+      ...(apiData
+        ? [
+            {
+              type: "p",
+              text: `**Subaccount package IDs:** once the subaccount is active, call [List all packages](${op("getPackages")}) with the subaccount API key and store each package's \`id\`. Get Consents and Create Report take these subaccount package IDs as \`account_package_id\`, not the parent package IDs used in Create Subaccount. The same response lists each package's \`intake_fields\`, the candidate fields that package requires.`,
+            } as Block,
+            { type: "h3", text: "Report access in your product" } as Block,
+            {
+              type: "p",
+              text: "You read reports and submit decisions with the subaccount API key. **Who sees full reports** is controlled by your own permissions: if a client wants only client admins to see report contents, limit the report detail view and decision actions to those admins; other managers can get status-level notifications from you.",
+            } as Block,
+            {
+              type: "p",
+              text: `**Optional:** if a client admin also needs to sign in to the Yardstik app directly, add them with [Create an account user](${op("createAccountUser")}) (\`POST /accounts/{accountId}/users\`), using the subaccount's \`id\` as \`accountId\`. This isn't needed for your report view.`,
+            } as Block,
+          ]
+        : [
+            { type: "h3", text: "Create account users" } as Block,
+            {
+              type: "p",
+              text: `Once the subaccount is credentialed, call [Create an account user](${op("createAccountUser")}) (\`POST /accounts/{accountId}/users\`), using the subaccount's \`id\` as \`accountId\`, with the client admin's \`email_address\`, \`first_name\` and \`last_name\` (all required). ${userText}`,
+            } as Block,
+          ]),
     ],
   });
 
@@ -259,12 +307,16 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
               ["driver_license_state", "string", "Required — your packages include MVR"],
             ]
           : [["driver_license_number / driver_license_state", "string", "Conditional — required only if the selected package includes MVR"]]),
+        ...(apiData
+          ? [["external_id", "string", "Optional — your own person ID. Use a separate value from the order ID, since one candidate can have several reports."]]
+          : []),
       ];
   const reportRows: string[][] = [
     ["account_package_id", "string", "Required"],
     ["candidate_id", "string", "Required"],
     ...(level === "Connect" ? [["allow_invitation", "boolean", "Optional"]] : []),
     ...(isBuild ? [["account_candidate_consented", "boolean", "Required — must be true"]] : []),
+    ...(apiData ? [["external_id", "string", "Recommended — your order ID. Returned in Get Report and every report webhook, and in the billing usage report for reconciliation."]] : []),
   ];
   const ordering: Block[] = [
     { type: "h3", text: "Create a candidate" },
@@ -275,6 +327,14 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
         : `Collect all candidate information within your own platform and call [Create a candidate](${op("createCandidate")}) with all required information. The response includes a candidate \`id\` needed in later calls.`,
     },
     { type: "table", head: ["Field", "Type", "Solution requirement"], widths: [34, 16, 50], rows: candRows },
+    ...(apiData
+      ? [
+          {
+            type: "p",
+            text: "**Required fields depend on the package.** Before collecting candidate information, call List all packages with the subaccount API key and read `intake_fields` for the package being ordered: the package-level list, plus each screening's own `intake_fields` (an MVR screening, for example, requires `driver_license_number`). Collect every field marked required at either level; `intake_fields` is the source of truth, and the table above lists the most common fields.",
+          } as Block,
+        ]
+      : []),
   ];
   if (isBuild) {
     ordering.push(
@@ -322,20 +382,35 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
         type: "p",
         text: `Report creation does not require re-submitting candidate data: the report references the candidate record by ID, and Yardstik pulls whatever it needs from the candidate on file. If information is missing, Yardstik returns an error message saying what is missing. To fix it, call [Update a candidate](${op("patchCandidateById")}) with the missing information and then call Create Report again.`,
       },
-      { type: "p", text: "Once a report is created, store the report `id` and listen for `report.updated` webhooks to track status." },
+      ...(apiData
+        ? [
+            {
+              type: "p",
+              text: "**Billing note:** reports created with `account_candidate_consented: true` count as submitted at creation and are billable once they reach a final status.",
+            } as Block,
+            {
+              type: "p",
+              text: "**Duplicate reports:** Yardstik won't create a second report for a candidate while one for the same package is still active in the same subaccount, so the client isn't billed twice. Handle that error with a message such as \"Candidate is already in an active screening.\" Once the first report is complete, a new one can be ordered. Because each client has its own subaccount, a candidate working for two different clients is not blocked.",
+            } as Block,
+          ]
+        : []),
+      { type: "p", text: apiData ? "Once a report is created, store the report `id` and candidate `id` and listen for `report.updated` webhooks to track status." : "Once a report is created, store the report `id` and listen for `report.updated` webhooks to track status." },
     );
   }
   sections.push({ id: "ordering", title: "3. Ordering reports", source: `${G} › Ordering Reports`, blocks: ordering });
 
   // ---------- Report processing ----------
-  const considerAction =
-    level === "Connect"
+  const considerAction = apiData
+    ? "Display NEEDS ATTENTION — the client admin reviews the findings in your product and chooses Proceed or Pre-adverse"
+    : level === "Connect"
       ? "Display NEEDS ATTENTION — admin must decide in Yardstik application"
       : level === "Embed"
         ? "Display NEEDS ATTENTION — admin must decide: proceed, pre-adverse, or close"
         : "Display NEEDS ATTENTION — admin must decide in the embedded report: proceed, pre-adverse, or close";
   const statusRows: string[][] = [
-    ...(isBuild
+    ...(apiData
+      ? [["Not Started", "created", "Report is created", "N/A in Build: reports are submitted at creation and no invitation is sent"]]
+      : isBuild
       ? [
           ["Not Started", "created", "Report is created", "N/A for admin-initiated reports — no invitation flow is triggered"],
           ["", "expired", "A created report has expired", "N/A for admin-initiated reports — no invitation flow is triggered"],
@@ -347,7 +422,7 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
     ["Moving Along", "pending", "Screening in process", "Display IN PROGRESS"],
     ["", "queued", "Next screening is waiting to start", "Display IN PROGRESS — only applies in sequential screening"],
     ["", "approved_to_process", "Guardian consent provided", "Display IN PROGRESS — guardian consent provided to process a report for a minor"],
-    ["", "pre_adverse", "Admin has initiated pre-adverse action; candidate is in the waiting/response period", "Display IN ADVERSE ACTION — report is not final"],
+    ["", "pre_adverse", "Admin has initiated pre-adverse action; candidate is in the waiting/response period", apiData ? "Display IN ADVERSE ACTION — watch for a dispute or the end of the waiting period; show Cancel Adverse Action to the client admin" : "Display IN ADVERSE ACTION — report is not final"],
     ["", "processing", "Screening actively running (marked deprecated in the guide; see Questions for Yardstik)", "Display IN PROGRESS"],
     ["Paused", "info_requested", "Something is blocking progress and needs candidate input", "Display PAUSED — blocked until missing information is provided"],
     ["", "pending_approval", "Waiting for guardian consent", "Display PAUSED — guardian consent required if candidate is a minor"],
@@ -383,6 +458,35 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
             } as Block,
           ]
         : [{ type: "p", text: `Full status list: [Report Statuses](${sec("Report-Lifecycle/Report-Statuses")}).` } as Block]),
+      ...(apiData
+        ? ([
+            { type: "p", text: "A dispute can change the findings, so replace what you display with the latest Get Report response after every status change." },
+            { type: "h3", text: "Your own notifications" },
+            {
+              type: "bullets",
+              items: [
+                "**Client admins:** notified on status changes, with access to the full report in your product.",
+                "**Other managers:** notified at the status level only (for example \"Clear\" or \"Consider: consult with the client admin\"), with no report details or findings.",
+              ],
+            },
+            { type: "h3", text: "Info requests" },
+            {
+              type: "p",
+              text: "If Yardstik needs more information from a candidate after the report is running, the report moves to `info_requested` and you receive a `report.updated` webhook. The request details (what's needed, when it expires) are handled in Yardstik's process and aren't available in the API. Yardstik emails the candidate; display PAUSED until the report moves forward.",
+            },
+            { type: "h3", text: "Webhook reliability" },
+            {
+              type: "bullets",
+              items: [
+                "**Retries:** up to 7 attempts over about 32 hours if a delivery fails.",
+                "**Respond fast:** return a 2xx right away and process events asynchronously.",
+                "**Order and duplicates:** events can arrive out of order or more than once, so deduplicate on the event `id`.",
+                "**Current data:** fetch the current report from `resource_url`.",
+                "**Signature:** every webhook is signed in the `x-yardstik-webhook-signature` header.",
+              ],
+            },
+          ] as Block[])
+        : []),
     ],
   });
 
@@ -413,7 +517,97 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
           text: "When findings include results that may disqualify the candidate, the report status moves to consider. This gives the organization the opportunity to review the report and decide whether the candidate will proceed. Decisioning takes place within the Yardstik application.",
         },
       ]
-    : [
+    : apiData
+      ? [
+          {
+            type: "p",
+            text: `Retrieve results with [Get a report](${op("getReportById")}) (\`GET /reports/{reportId}\`), authenticated with the client's subaccount API key, and display them in your own report view. Yardstik stays the system of record: refresh from Get Report on every \`report.updated\` webhook rather than editing or building on results you stored earlier.`,
+          },
+          { type: "h3", text: "Report fields" },
+          {
+            type: "table",
+            head: ["Field", "Type", "How you use it"],
+            widths: [28, 18, 54],
+            rows: [
+              ["id", "string (UUID)", "The report id, used in every later report call"],
+              ["external_id", "string", "Your order ID, to match the report to your order"],
+              ["candidate_id", "string (UUID)", "**Required for Proceed**"],
+              ["status", "string", "Drives the status you display"],
+              ["package_name", "string", "Display: the package the candidate was screened under"],
+              ["submitted_at, completed_at", "string (timestamp)", "Display: report timeline; completed_at stays null until a final status"],
+              ["candidate", "object", "Display: name, address, contact details, and masked SSN and date of birth"],
+              ["report_url", "string", "Signed PDF link that expires within an hour. Get a fresh one from Get Report each time; don't store it. Null until results are ready."],
+              ["report_screenings", "array of objects", "One entry per screening in the package"],
+              ["↳ name, label", "string", "Display: screening name"],
+              ["↳ status", "string", "Display: status of that screening"],
+              ["↳ records", "array of objects", "Display: the screening's findings (category, messages). The API reference marks records as deprecated; see Questions for Yardstik."],
+              ["↳ adverse_action_reasons", "array of objects", "The findings the client admin can select for pre-adverse action (description, date). Null while the screening runs; empty when there's nothing to select."],
+              ["↳ report_url", "string", "PDF for this screening"],
+              ["adverse_action_id", "string (UUID)", "Set once pre-adverse action starts. **Required to cancel adverse action.** Returns to null after a cancel."],
+              ["adverse_action_settings ↳ mandatory_selection_of_violations", "boolean", "When true, the client admin must select at least one finding to start pre-adverse action"],
+              ["adjudication", "string or null", "Records the client admin's decision (blank until a decision is made)"],
+              ["adverse_action", "object", "Present only while an adverse action is active: id, status, expires_at and violations. Use for the waiting-period view."],
+              ["adverse_actions", "array of objects", "Every adverse action on the report, including canceled ones. Use for your decision history."],
+              ["comments", "array of objects", "Yardstik's log of decisions (for example Pre adverse and Canceled)"],
+            ],
+          },
+          { type: "h3", text: "Report documents" },
+          {
+            type: "p",
+            text: `Documents attached to a report, such as a driver's license image or proof of employment, are listed with [List report documents](${op("getReportDocuments")}) (\`GET /reports/{report_id}/documents\`). Each has a \`url\` and a \`document_type\`. You only need this if your packages include screenings that collect documents.`,
+          },
+          { type: "h3", text: "Storing and displaying report data" },
+          { type: "p", text: "Because you store and display consumer report information in your own UI, your report view should meet these requirements:" },
+          {
+            type: "bullets",
+            items: [
+              "**Access:** show report contents only to users with a permissible purpose, normally the client admins who make hiring decisions. Other managers see status only.",
+              "**Accuracy:** show findings as Yardstik returns them and link to the report PDF. Don't filter, summarize or reword results.",
+              "**Current data:** refresh from Get Report on every `report.updated`, since disputes and corrections can change results.",
+              "**Security:** encrypt stored report data and candidate identifiers, and show only masked SSN, date of birth and license numbers.",
+              "**Retention:** set a retention period for stored report data.",
+              "**PDF copies:** you can download the PDF from `report_url` and store it. Download it again after every `report.updated`, replace the old copy and never show an older version, since Yardstik regenerates the PDF when a decision is made.",
+            ],
+          },
+          { type: "h3", text: "Taking action on a report" },
+          {
+            type: "p",
+            text: "When findings may disqualify a candidate, the report moves to consider and the client admin reviews it in your product. You send the decision to Yardstik through the API. Adverse action never starts without a client decision.",
+          },
+          {
+            type: "table",
+            head: ["Decision", "Call", "What happens"],
+            widths: [20, 36, 44],
+            rows: [
+              [
+                "**Proceed** (results don't disqualify)",
+                `[Proceed a report](${op("proceedACandidateReport")}): \`PATCH /candidates/{candidateId}/approve_by_report\` with \`report_id\` in the body (both required; \`candidateId\` is the \`candidate_id\` from Get Report)`,
+                "The report must be in consider. It moves to proceed, and Yardstik sends a `report.updated` webhook.",
+              ],
+              [
+                "**Pre-adverse** (results disqualify)",
+                `[Create an Adverse Action](${op("createAAReportById")}): \`POST /reports/{reportId}/adverse_actions\` with \`violations\`: the findings the client admin selected, each with a required \`description\` copied from \`adverse_action_reasons\``,
+                "Build the violations list from `adverse_action_reasons`, not from `records[].violations`. The report moves to pre_adverse and Yardstik sends the pre-adverse notice to the candidate. The response includes the adverse action's `id` and `expires_at`, the end of the waiting period, which you can show the client admin.",
+              ],
+              [
+                "**Cancel adverse action** (decision reversed during the waiting period)",
+                `[Cancel an Adverse Action](${op("cancelAAReportById")}): \`PATCH /adverse_actions/{adverse_action_id}/cancel\` with the \`adverse_action_id\` from Get Report`,
+                "Yardstik sends the candidate a cancellation notice. The report returns to consider, `adverse_action_id` goes back to null, and the client admin can start pre-adverse action again. The canceled action stays in `adverse_actions`.",
+              ],
+            ],
+          },
+          {
+            type: "p",
+            text: `The waiting period is an account setting; the API reference notes the FCRA minimum is 7 days and that Yardstik runs the adverse action process, including the candidate notices ([Adverse Action](${sec("Report-Lifecycle/Adverse-Action")})). Some adverse action settings are adjustable today, including CC/BCC recipients, state notices and the waiting period.`,
+          },
+          {
+            type: "callout",
+            tone: "info",
+            title: "Keep your own decision record",
+            text: "Each decision changes the report's status and sends a `report.updated` webhook with the status, a timestamp and your `external_id`; storing these gives you a timestamped log. Because you call the API with the subaccount key, Yardstik doesn't know which of your users made a decision (its comment log credits the subaccount admin), so also log the user, the decision and the time in your product.",
+          },
+        ]
+      : [
         {
           type: "p",
           text: `Use the Yardstik Embeddable SDK (\`@yardstik/embeddable-sdk\`) to embed the candidate report directly within your platform, rather than linking out to the Yardstik application ([Embeddable Views](${sec("Embeddable-Views")})).`,
@@ -452,8 +646,12 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
       ];
   sections.push({
     id: "viewing",
-    title: linkOut ? "5. Viewing reports: link out to Yardstik" : "5. Viewing reports: embedded in your product",
-    source: `${G} › Retrieving Reports; Taking Action on a Report`,
+    title: linkOut
+      ? "5. Viewing reports: link out to Yardstik"
+      : apiData
+        ? "5. Report results by API, in your own report view"
+        : "5. Viewing reports: embedded in your product",
+    source: apiData ? `${G} › Retrieving Report Results; Taking Action on a Report` : `${G} › Retrieving Reports; Taking Action on a Report`,
     blocks: viewing,
   });
 
@@ -464,7 +662,13 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
     ["Once", "Webhook URL + signing", "One webhook URL for all subaccounts; register event types (`sub_account.active`, report status events).", sec("Using-Webhooks")],
     ["Per client", "POST /sub_accounts", `Create the client's subaccount; \`paid_by: "${paidBy}"\` on each package${isBuild ? "; `create_api_key: true`" : ""}.`, op("createSubaccount")],
     ["Per client", "webhook: sub_account.active", "Subaccount credentialed; enable ordering.", sec("Platforms-and-Subaccounts/Credentialing-Subaccounts")],
-    ["Per client", "POST /accounts/{accountId}/users", linkOut ? "One account user per client admin (their Yardstik login)." : "Account user whose email is the JWT `user_email`.", op("createAccountUser")],
+    ...(apiData
+      ? ([
+          ["Per client", "POST /accounts/{accountId}/logo", "Set the subaccount's logo (authenticated as the subaccount); candidate emails are co-branded with it.", op("updateAccountLogo")],
+          ["Per client", "GET /packages (subaccount key)", "Store the subaccount's own package ids and their `intake_fields`.", op("getPackages")],
+          ["Optional", "POST /accounts/{accountId}/users", "Only if a client admin also needs to sign in to the Yardstik app.", op("createAccountUser")],
+        ] as Call[])
+      : ([["Per client", "POST /accounts/{accountId}/users", linkOut ? "One account user per client admin (their Yardstik login)." : "Account user whose email is the JWT `user_email`.", op("createAccountUser")]] as Call[])),
     ["Per candidate", "POST /candidates", intakeForm ? "Basic candidate info (name, email, optional phone)." : "All candidate info collected in your UI.", op("createCandidate")],
     ...(isBuild
       ? ([["Per candidate", "GET /consents", "Consent documents for the package and candidate location; capture consent in your UI.", op("getConsents")]] as Call[])
@@ -473,10 +677,17 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
     ...(isBuild
       ? ([["If data is missing", "PATCH /candidates/{candidate_id}", "Add the missing information, then Create Report again.", op("patchCandidateById")]] as Call[])
       : []),
-    ["On each status webhook", "GET /reports/{reportId}", linkOut ? "Refresh status; show `meta.report_url` link when there are results to review." : "Refresh status shown in your product.", op("getReportById")],
-    ...(!linkOut
-      ? ([["When an admin opens a report", "POST /web_tokens", "Get a JWT for the account user's email; render the report with the Embeddable SDK.", op("getWebToken")]] as Call[])
-      : []),
+    ["On each status webhook", "GET /reports/{reportId}", linkOut ? "Refresh status; show `meta.report_url` link when there are results to review." : apiData ? "Refresh status, findings and the PDF link in your own report view." : "Refresh status shown in your product.", op("getReportById")],
+    ...(apiData
+      ? ([
+          ["If packages collect documents", "GET /reports/{report_id}/documents", "Documents attached to the report (url, document_type).", op("getReportDocuments")],
+          ["Client admin: Proceed", "PATCH /candidates/{candidateId}/approve_by_report", "Report in consider moves to proceed.", op("proceedACandidateReport")],
+          ["Client admin: Pre-adverse", "POST /reports/{reportId}/adverse_actions", "Start adverse action with the selected `adverse_action_reasons` as `violations`.", op("createAAReportById")],
+          ["Client admin: Cancel", "PATCH /adverse_actions/{adverse_action_id}/cancel", "Reverse the decision during the waiting period; report returns to consider.", op("cancelAAReportById")],
+        ] as Call[])
+      : !linkOut
+        ? ([["When an admin opens a report", "POST /web_tokens", "Get a JWT for the account user's email; render the report with the Embeddable SDK.", op("getWebToken")]] as Call[])
+        : []),
   ];
   const apiBlocks: Block[] = [
     {
@@ -487,7 +698,9 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
     },
     {
       type: "p",
-      text: "Which API key to use for each per-client call (platform key or the subaccount's key) isn't spelled out in the guides; see Questions for Yardstik.",
+      text: apiData
+        ? "Per-client calls (packages, candidates, consents, reports and decisions) use the client's subaccount API key, server-side only."
+        : "Which API key to use for each per-client call (platform key or the subaccount's key) isn't spelled out in the guides; see Questions for Yardstik.",
     },
   ];
   if (s.includeRequests) {
@@ -516,9 +729,18 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
           url: "<company URL>",
         }),
       },
+      ...(apiData
+        ? [
+            {
+              type: "code",
+              title: "List the subaccount's packages (subaccount key)",
+              text: request("GET", "/packages", undefined, "subaccount API key: store each package id and its intake_fields"),
+            } as Block,
+          ]
+        : []),
       {
         type: "code",
-        title: "Create an account user",
+        title: apiData ? "Create an account user (optional)" : "Create an account user",
         text: request("POST", "/accounts/<subaccount id>/users", {
           email_address: "<client admin email>",
           first_name: "<first name>",
@@ -563,10 +785,32 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
           candidate_id: "<candidate id>",
           ...(level === "Connect" ? { allow_invitation: true } : {}),
           ...(isBuild ? { account_candidate_consented: true } : {}),
+          ...(apiData ? { external_id: "<your order id>" } : {}),
         }),
       },
       { type: "code", title: "Get a report", text: request("GET", "/reports/<report id>") },
-      ...(!linkOut
+      ...(apiData
+        ? [
+            {
+              type: "code",
+              title: "Proceed (client admin decision)",
+              text: request("PATCH", "/candidates/<candidate id>/approve_by_report", { report_id: "<report id>" }),
+            } as Block,
+            {
+              type: "code",
+              title: "Start pre-adverse action (client admin decision)",
+              text: request("POST", "/reports/<report id>/adverse_actions", {
+                violations: [{ description: "<description copied from the selected adverse_action_reasons entry>" }],
+              }),
+            } as Block,
+            {
+              type: "code",
+              title: "Cancel adverse action (during the waiting period)",
+              text: request("PATCH", "/adverse_actions/<adverse_action_id from Get Report>/cancel"),
+            } as Block,
+          ]
+        : []),
+      ...(!linkOut && !apiData
         ? [
             { type: "code", title: "Get a JWT (from your backend)", text: request("POST", "/web_tokens", { user_email: "<account user email>" }) } as Block,
             {
@@ -618,6 +862,52 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
     });
   }
 
+  // ---------- Candidate communications & staging (API report data) ----------
+  if (apiData) {
+    sections.push({
+      id: "comms",
+      title: "Candidate communications in this workflow",
+      source: `${G} › Candidate Communications`,
+      blocks: [
+        {
+          type: "p",
+          text: "Yardstik's invitation, invitation reminders and \"we're processing your report\" emails are not sent in this workflow. Tell candidates in your onboarding that they may receive emails from Yardstik, the client's consumer reporting agency.",
+        },
+        { type: "h3", text: "Sent by Yardstik as the CRA" },
+        {
+          type: "bullets",
+          items: [
+            "**Adverse impact notice:** when a report moves to consider, Yardstik notifies the candidate at the same time as, or before, the client.",
+            "**Copy of the completed report:** sent to every candidate.",
+            "**Info requests:** when Yardstik needs more information from the candidate to finish the report.",
+            "**Adverse action notices:** pre-adverse, final adverse and cancellation, after the client admin starts the process in your product.",
+            "**Disputes:** handled by Yardstik.",
+            "**Other required emails:** one-time sign-in codes to view reports, and guardian consent requests if minors are screened.",
+          ],
+        },
+        {
+          type: "p",
+          text: "Emails come from support@yardstik.com, display as \"Yardstik,\" reference the client's name in the subject line and are co-branded with the subaccount's logo. The subaccount's support email appears in every candidate email footer. Candidates contact Yardstik about their report or a dispute, and the client's support email about the job or hiring decision.",
+        },
+      ],
+    });
+    sections.push({
+      id: "staging",
+      title: "Testing in staging",
+      source: `${G} › Testing in Staging`,
+      blocks: [
+        {
+          type: "bullets",
+          items: [
+            "**Test configuration:** after you create a staging subaccount through the API, Yardstik sets it up to return test results as well as credentialing it. Without the test settings for each screening in the package, reports stay in queued or processing.",
+            "**Test SSNs:** `111-22-3333` returns clear and `333-22-1111` returns consider, usually within a few minutes.",
+            "**Other statuses:** info_requested, dispute and final_adverse have no test SSN; Yardstik moves a report into those statuses by hand on request.",
+          ],
+        },
+      ],
+    });
+  }
+
   // ---------- Responsibilities & white-labeling ----------
   sections.push({
     id: "whitelabel",
@@ -635,7 +925,11 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
         type: "bullets",
         items: [
           intakeForm ? "The candidate intake form (embedded iframe) and its follow-up invitation emails." : "Nothing candidate-facing before the report runs: you host data collection and consent.",
-          linkOut ? "The full report and all decisions, in the Yardstik application behind a Yardstik login." : "The report view and decision actions, inside the embedded report iframe.",
+          linkOut
+            ? "The full report and all decisions, in the Yardstik application behind a Yardstik login."
+            : apiData
+              ? "Nothing in the report view: you build it from the API. Yardstik generates the report PDF (`report_url`) and runs the adverse action process and its notices after your client's decision."
+              : "The report view and decision actions, inside the embedded report iframe.",
           "Subaccount credentialing review by Yardstik's onboarding team.",
           "Disputes, run by Yardstik as the CRA.",
         ],
@@ -691,6 +985,8 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
         "Do our clients' admins need a Yardstik login?",
         linkOut
           ? "Yes. Each client admin who views or acts on reports needs a Yardstik account user; it's the login they use when they follow the report link to the Yardstik application. (Connect guide › Create Account Users)"
+          : apiData
+            ? "No. You read reports and submit decisions with the subaccount API key, and your own permissions decide who sees full reports. Add an account user only if an admin also wants to sign in to the Yardstik app. (Build (API report data) guide › Report Access)"
           : isBuild
             ? "No separate setup: account users do not need to set up a Yardstik account. Creating an account user on the subaccount allows report access, and its email is used to request the JWT for the embedded report. (Build guide › Create Account Users)"
             : "You create an account user per subaccount; its email is the `user_email` used to request the JWT that displays the embedded report. (Embed guide › Create Account Users)",
@@ -711,12 +1007,22 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
         "Where are adverse action decisions made?",
         linkOut
           ? "In the Yardstik application. Decisions made there come back to you as report status webhooks. (Taking Action on a Report)"
-          : "In the embedded report: proceed or pre_adverse while the report is in consider, and Cancel Adverse Action during the adverse action window. (Taking Action on a Report)",
+          : apiData
+            ? "In your own report view. Your product sends Proceed, Pre-adverse and Cancel Adverse Action to Yardstik by API; Yardstik then runs the adverse action process and its candidate notices. Log which of your users made each decision. (Taking Action on a Report)"
+            : "In the embedded report: proceed or pre_adverse while the report is in consider, and Cancel Adverse Action during the adverse action window. (Taking Action on a Report)",
       ],
       [
         "Who pays, and how is it set?",
         `With \`paid_by\` on each package when you create the subaccount: \`account\` bills the client, \`candidate\` asks the candidate to pay in the intake form before the report starts. Your choice: \`${paidBy}\`. (API reference › Platforms and Subaccounts)`,
       ],
+      ...(apiData
+        ? ([
+            [
+              "Can we store report results in our system?",
+              "Yes, with care: show results only to users with a permissible purpose, show findings exactly as returned, refresh on every report.updated, encrypt stored data, set a retention period, and replace any stored PDF after every update. (Storing and Displaying Report Data)",
+            ],
+          ] as [string, string][])
+        : []),
       ["How do we know which client a webhook is for?", "Parse the `account_id` field in the payload after validating the signature. (Configure Webhooks)"],
       ["Which package ID do we use?", "The `id` from List all packages, never `package_id`. (Get Package IDs)"],
       ["When can a new client start ordering?", "After Yardstik credentials the subaccount and sends the `sub_account.active` webhook. (Credentialing)"],
@@ -736,7 +1042,12 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
     "Which report status should we treat as the active 'in progress' state, pending or processing? The implementation guide marks processing as deprecated; the API reference marks pending as deprecated.",
     "Which of ys_qa_review, on_hold, closed, pass and fail can occur for our packages, and how should we display them? They're in the API reference but not the guide's status table.",
     "When we create a subaccount for a client, who presents and collects the Yardstik agreements: us before the API call, or Yardstik by email to the subaccount owner during credentialing?",
-    "Which API key should we use for per-client calls (account users, candidates, reports): the platform key or the subaccount's key?",
+    ...(apiData
+      ? []
+      : [
+          "Which API key should we use for per-client calls (account users, candidates, reports): the platform key or the subaccount's key?",
+          "Should Create Report (and Get Consents) use the subaccount's own package ids from List all packages with the subaccount key, rather than the parent package ids used in Create Subaccount?",
+        ]),
   ];
   if (intakeForm) {
     questions.push(
@@ -751,6 +1062,12 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
   }
   if (isBuild && candidatePays) {
     questions.push("Can candidate-paid packages (paid_by: candidate) be used when we collect candidate data and consent ourselves? Where would the candidate pay?");
+  }
+  if (apiData) {
+    questions.push(
+      "How should our own report view identify Yardstik as the consumer reporting agency? (Yardstik's working position is that the final report carries Yardstik's name as the CRA.)",
+      "The API reference marks report_screenings[].records as deprecated. Should our report view show findings from records, from adverse_action_reasons, or link to the PDF?",
+    );
   }
   if (linkOut) {
     questions.push("Confirm that meta.report_url (link to the report in the Yardstik dashboard) is the link to show admins, not the top-level report_url used for PDF downloads.");
@@ -782,9 +1099,11 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
   });
 
   return {
-    title: `Yardstik ${level} integration plan`,
+    title: `Yardstik ${label} integration plan`,
     level,
-    levelTitle: LEVEL_TITLES[level],
+    levelLabel: label,
+    levelTitle: apiData ? API_DATA_TITLE : LEVEL_TITLES[level],
+    fileSlug: apiData ? "build-api-report-data" : level.toLowerCase(),
     summary: [
       { label: "Candidate data", value: OPTION_TEXT.intake[s.intake] },
       { label: "Report viewing", value: OPTION_TEXT.reportView[s.reportView] },

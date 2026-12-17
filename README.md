@@ -10,10 +10,12 @@ Two tools in one small Next.js app:
 | Choice | Options | Level |
 |---|---|---|
 | Candidate information | Yardstik intake form embedded in your product · your own UI, sent by API | |
-| Viewing reports | Link out to the Yardstik app · embedded report in your product | |
+| Viewing reports | Link out to the Yardstik app · embedded report in your product · report results by API in your own report view | |
 | | intake form + link out | Connect |
 | | intake form + embedded report | Embed |
 | | own UI/API + embedded report | Build |
+| | own UI/API + report results by API | Build (API report data) |
+| | intake form + report results by API | Not documented: blocked |
 | | own UI/API + link out | Not documented: the page says so and doesn't generate a plan |
 | Who pays | Client (`paid_by: account`) · candidate (`paid_by: candidate`) | Candidate-paid with Build shows a warning (no documented path) |
 | Extras | MVR fields (Build), sample API requests, status reference, webhook list, FAQ | |
@@ -135,6 +137,7 @@ Everything the assistant says comes from `sources/`. After any change, run `npm 
 | To update… | Edit | Notes |
 |---|---|---|
 | A guide (Connect, Embed, Build) | `sources/guides/<level>.md`, and replace the PDF in `sources/originals/` | The Markdown is what the assistant reads; keep it a faithful transcription of the PDF. |
+| The Build (API report data) guide | `sources/guides/build-api-reports.md` | A neutral version of a partner solution overview (partner and customer names removed). Never add partner names, pricing or meeting notes. |
 | The API spec | Replace `sources/swagger.json` with the new export | `npm run index` fails loudly if an operation the guides use (listed in `LEVEL_USES` in `scripts/build-index.ts`) disappears. If a guide starts or stops naming an endpoint, update `LEVEL_USES`. |
 | Level definitions, billing, intake, known contradictions | `sources/decisions.md` | When Yardstik resolves one of the listed contradictions, delete it from the list (and fix the guide if needed). |
 | White-labeling | `sources/white-label.md` | Once Yardstik compliance has confirmed this content, remove the "Status" paragraph at the top and the matching caveat rule in `lib/prompt.ts` ("subject to confirmation"). |

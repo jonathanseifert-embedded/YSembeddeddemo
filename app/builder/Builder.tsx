@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useMemo, useState } from "react";
-import { buildDocument, LEVEL_TITLES, levelFor, unsupportedReason } from "@/lib/builder/document";
+import { API_DATA_TITLE, buildDocument, LEVEL_TITLES, levelFor, levelLabel, unsupportedReason } from "@/lib/builder/document";
 import type { Billing, Intake, ReportView, Selection } from "@/lib/builder/types";
 import { DocPreview } from "./DocPreview";
 
@@ -29,6 +29,11 @@ const VIEW: Opt<ReportView>[] = [
     value: "embedded",
     title: "Embedded report in your product",
     detail: "Yardstik's report iframe (Embeddable SDK) inside your product, including proceed and adverse action.",
+  },
+  {
+    value: "api_data",
+    title: "Report results by API, in your own report view",
+    detail: "You read results from the API, show them in your own UI, and send proceed and adverse action decisions back by API.",
   },
 ];
 const BILLING: Opt<Billing>[] = [
@@ -89,6 +94,7 @@ export function Builder({ header, pdfLogoSrc }: { header: ReactNode; pdfLogoSrc:
   const set = <K extends keyof Selection>(k: K, v: Selection[K]) => setSel((s) => ({ ...s, [k]: v }));
 
   const level = levelFor(sel);
+  const label = levelLabel(sel);
   const blocked = unsupportedReason(sel);
   const doc = useMemo(() => (blocked ? null : buildDocument(sel)), [sel, blocked]);
 
@@ -102,7 +108,7 @@ export function Builder({ header, pdfLogoSrc }: { header: ReactNode; pdfLogoSrc:
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `yardstik-${doc.level?.toLowerCase()}-integration-plan.pdf`;
+      a.download = `yardstik-${doc.fileSlug}-integration-plan.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (e) {
@@ -157,8 +163,8 @@ export function Builder({ header, pdfLogoSrc }: { header: ReactNode; pdfLogoSrc:
           <div className={`levelbox ${blocked ? "bad" : ""}`} aria-live="polite">
             {level ? (
               <>
-                <div className="levelname">{level}</div>
-                <div className="hint">{LEVEL_TITLES[level]}</div>
+                <div className="levelname">{label}</div>
+                <div className="hint">{sel.reportView === "api_data" ? API_DATA_TITLE : LEVEL_TITLES[level]}</div>
               </>
             ) : (
               <>
