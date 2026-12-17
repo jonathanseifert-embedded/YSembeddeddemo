@@ -1,0 +1,241 @@
+{
+ "swagger_title": "Yardstik API",
+ "swagger_version": "1.0",
+ "servers": [
+  {
+   "url": "https://api.yardstik-staging.com",
+   "description": "Staging API"
+  },
+  {
+   "url": "https://api.yardstik.com",
+   "description": "Production API"
+  }
+ ],
+ "operations": {
+  "getCandidates": "https://developer.yardstik.com/tag/Candidates#operation/getCandidates",
+  "createCandidate": "https://developer.yardstik.com/tag/Candidates#operation/createCandidate",
+  "getCandidateById": "https://developer.yardstik.com/tag/Candidates#operation/getCandidateById",
+  "patchCandidateById": "https://developer.yardstik.com/tag/Candidates#operation/patchCandidateById",
+  "deleteCandidateAddressById": "https://developer.yardstik.com/tag/Candidates#operation/deleteCandidateAddressById",
+  "getCandidateDocuments": "https://developer.yardstik.com/tag/Candidates#operation/getCandidateDocuments",
+  "createCandidateDocument": "https://developer.yardstik.com/tag/Candidates#operation/createCandidateDocument",
+  "getCandidateDocumentById": "https://developer.yardstik.com/tag/Candidates#operation/getCandidateDocumentById",
+  "getInvitations": "https://developer.yardstik.com/tag/Invitations#operation/getInvitations",
+  "createInvitation": "https://developer.yardstik.com/tag/Invitations#operation/createInvitation",
+  "getInvitationById": "https://developer.yardstik.com/tag/Invitations#operation/getInvitationById",
+  "deleteInvitationById": "https://developer.yardstik.com/tag/Invitations#operation/deleteInvitationById",
+  "cancelInvitationById": "https://developer.yardstik.com/tag/Invitations#operation/cancelInvitationById",
+  "refreshInvitationById": "https://developer.yardstik.com/tag/Invitations#operation/refreshInvitationById",
+  "getAccountCustomFields": "https://developer.yardstik.com/tag/Account-Custom-Fields#operation/getAccountCustomFields",
+  "getConsents": "https://developer.yardstik.com/tag/Consents#operation/getConsents",
+  "getBlockedSsns": "https://developer.yardstik.com/tag/Blocked-SSNs#operation/getBlockedSsns",
+  "createBlockedSsn": "https://developer.yardstik.com/tag/Blocked-SSNs#operation/createBlockedSsn",
+  "deleteBlockedSsn": "https://developer.yardstik.com/tag/Blocked-SSNs#operation/deleteBlockedSsn",
+  "getBlockedPhones": "https://developer.yardstik.com/tag/Blocked-Phones#operation/getBlockedPhones",
+  "createBlockedPhone": "https://developer.yardstik.com/tag/Blocked-Phones#operation/createBlockedPhone",
+  "deleteBlockedPhone": "https://developer.yardstik.com/tag/Blocked-Phones#operation/deleteBlockedPhone",
+  "getBlockedIps": "https://developer.yardstik.com/tag/Blocked-IPs#operation/getBlockedIps",
+  "createBlockedIp": "https://developer.yardstik.com/tag/Blocked-IPs#operation/createBlockedIp",
+  "deleteBlockedIp": "https://developer.yardstik.com/tag/Blocked-IPs#operation/deleteBlockedIp",
+  "getBlockedEmails": "https://developer.yardstik.com/tag/Blocked-Emails#operation/getBlockedEmails",
+  "createBlockedEmail": "https://developer.yardstik.com/tag/Blocked-Emails#operation/createBlockedEmail",
+  "deleteBlockedEmail": "https://developer.yardstik.com/tag/Blocked-Emails#operation/deleteBlockedEmail",
+  "getBlockedDriverLicenses": "https://developer.yardstik.com/tag/Blocked-Driver-Licenses#operation/getBlockedDriverLicenses",
+  "createBlockedDriverLicense": "https://developer.yardstik.com/tag/Blocked-Driver-Licenses#operation/createBlockedDriverLicense",
+  "deleteBlockedDriverLicense": "https://developer.yardstik.com/tag/Blocked-Driver-Licenses#operation/deleteBlockedDriverLicense",
+  "getMonitorAccountPackages": "https://developer.yardstik.com/tag/Monitoring#operation/getMonitorAccountPackages",
+  "getMonitors": "https://developer.yardstik.com/tag/Monitoring#operation/getMonitors",
+  "createMonitor": "https://developer.yardstik.com/tag/Monitoring#operation/createMonitor",
+  "getMonitorById": "https://developer.yardstik.com/tag/Monitoring#operation/getMonitorById",
+  "deleteMonitorById": "https://developer.yardstik.com/tag/Monitoring#operation/deleteMonitorById",
+  "getReports": "https://developer.yardstik.com/tag/Reports#operation/getReports",
+  "postReport": "https://developer.yardstik.com/tag/Reports#operation/postReport",
+  "getReportById": "https://developer.yardstik.com/tag/Reports#operation/getReportById",
+  "createAAReportById": "https://developer.yardstik.com/tag/Adverse-Actions#operation/createAAReportById",
+  "getReportDocuments": "https://developer.yardstik.com/tag/Reports#operation/getReportDocuments",
+  "createReportDocument": "https://developer.yardstik.com/tag/Reports#operation/createReportDocument",
+  "getReportDocumentById": "https://developer.yardstik.com/tag/Reports#operation/getReportDocumentById",
+  "assignGroupToReport": "https://developer.yardstik.com/tag/Reports#operation/assignGroupToReport",
+  "deleteReportHold": "https://developer.yardstik.com/tag/Reports#operation/deleteReportHold",
+  "closeReport": "https://developer.yardstik.com/tag/Reports#operation/closeReport",
+  "cancelAAReportById": "https://developer.yardstik.com/tag/Adverse-Actions#operation/cancelAAReportById",
+  "proceedACandidateReport": "https://developer.yardstik.com/tag/Candidates#operation/proceedACandidateReport",
+  "getAccounts": "https://developer.yardstik.com/tag/Accounts#operation/getAccounts",
+  "generateApiToken": "https://developer.yardstik.com/tag/Accounts#operation/generateApiToken",
+  "getAccountSettingsByAccountId": "https://developer.yardstik.com/tag/Accounts#operation/getAccountSettingsByAccountId",
+  "getAccountSettingsByAccountIdAndSettingKey": "https://developer.yardstik.com/tag/Accounts#operation/getAccountSettingsByAccountIdAndSettingKey",
+  "patchAccountSettingsByAccountIdAndSettingKey": "https://developer.yardstik.com/tag/Accounts#operation/patchAccountSettingsByAccountIdAndSettingKey",
+  "updateAccountLogo": "https://developer.yardstik.com/tag/Accounts#operation/updateAccountLogo",
+  "getSubaccounts": "https://developer.yardstik.com/tag/Subaccounts#operation/getSubaccounts",
+  "createSubaccount": "https://developer.yardstik.com/tag/Subaccounts#operation/createSubaccount",
+  "getSubaccountById": "https://developer.yardstik.com/tag/Subaccounts#operation/getSubaccountById",
+  "getAccountById": "https://developer.yardstik.com/tag/Accounts#operation/getAccountById",
+  "getPackages": "https://developer.yardstik.com/tag/Packages#operation/getPackages",
+  "getGroups": "https://developer.yardstik.com/tag/Groups#operation/getGroups",
+  "createGroup": "https://developer.yardstik.com/tag/Groups#operation/createGroup",
+  "getGroupById": "https://developer.yardstik.com/tag/Groups#operation/getGroupById",
+  "updateGroupById": "https://developer.yardstik.com/tag/Groups#operation/updateGroupById",
+  "getGroupMemberships": "https://developer.yardstik.com/tag/Groups#operation/getGroupMemberships",
+  "createGroupMembership": "https://developer.yardstik.com/tag/Groups#operation/createGroupMembership",
+  "getGroupMembershipById": "https://developer.yardstik.com/tag/Groups#operation/getGroupMembershipById",
+  "deleteGroupMembershipById": "https://developer.yardstik.com/tag/Groups#operation/deleteGroupMembershipById",
+  "getAccountUsers": "https://developer.yardstik.com/tag/Account-Users#operation/getAccountUsers",
+  "createAccountUser": "https://developer.yardstik.com/tag/Account-Users#operation/createAccountUser",
+  "getAccountUserById": "https://developer.yardstik.com/tag/Account-Users#operation/getAccountUserById",
+  "deleteAccountUserById": "https://developer.yardstik.com/tag/Account-Users#operation/deleteAccountUserById",
+  "resetAccountUserMfa": "https://developer.yardstik.com/tag/Account-Users#operation/resetAccountUserMfa",
+  "getAccountWebhookByAccountId": "https://developer.yardstik.com/tag/Webhooks#operation/getAccountWebhookByAccountId",
+  "createAccountWebhookByAccountId": "https://developer.yardstik.com/tag/Webhooks#operation/createAccountWebhookByAccountId",
+  "ShowWebhook": "https://developer.yardstik.com/tag/Webhooks#operation/ShowWebhook",
+  "Updatewebhook": "https://developer.yardstik.com/tag/Webhooks#operation/Updatewebhook",
+  "Deletewebhook": "https://developer.yardstik.com/tag/Webhooks#operation/Deletewebhook",
+  "getWebhookTypes": "https://developer.yardstik.com/tag/Webhooks#operation/getWebhookTypes",
+  "getWebToken": "https://developer.yardstik.com/tag/JWT#operation/getWebToken"
+ },
+ "sections": {
+  "Introduction": "https://developer.yardstik.com/#section/Introduction",
+  "Getting-Started": "https://developer.yardstik.com/#section/Getting-Started",
+  "Getting-Started/Get-Your-Accounts": "https://developer.yardstik.com/#section/Getting-Started/Get-Your-Accounts",
+  "Getting-Started/Get-Your-API-Keys": "https://developer.yardstik.com/#section/Getting-Started/Get-Your-API-Keys",
+  "Getting-Started/Authenticate-With-Yardstik": "https://developer.yardstik.com/#section/Getting-Started/Authenticate-With-Yardstik",
+  "Getting-Started/Order-Your-First-Report": "https://developer.yardstik.com/#section/Getting-Started/Order-Your-First-Report",
+  "Using-Webhooks": "https://developer.yardstik.com/#section/Using-Webhooks",
+  "Using-Webhooks/Listen-for-Webhook-Events": "https://developer.yardstik.com/#section/Using-Webhooks/Listen-for-Webhook-Events",
+  "Using-Webhooks/Webhook-Signing": "https://developer.yardstik.com/#section/Using-Webhooks/Webhook-Signing",
+  "Using-Webhooks/Webhook-Examples": "https://developer.yardstik.com/#section/Using-Webhooks/Webhook-Examples",
+  "Report-Lifecycle": "https://developer.yardstik.com/#section/Report-Lifecycle",
+  "Report-Lifecycle/Invitation-Statuses": "https://developer.yardstik.com/#section/Report-Lifecycle/Invitation-Statuses",
+  "Report-Lifecycle/Report-Statuses": "https://developer.yardstik.com/#section/Report-Lifecycle/Report-Statuses",
+  "Report-Lifecycle/Downloading-Report-PDFs": "https://developer.yardstik.com/#section/Report-Lifecycle/Downloading-Report-PDFs",
+  "Report-Lifecycle/Disputes": "https://developer.yardstik.com/#section/Report-Lifecycle/Disputes",
+  "Report-Lifecycle/Adverse-Action": "https://developer.yardstik.com/#section/Report-Lifecycle/Adverse-Action",
+  "Platforms-and-Subaccounts": "https://developer.yardstik.com/#section/Platforms-and-Subaccounts",
+  "Platforms-and-Subaccounts/Creating-Subaccounts": "https://developer.yardstik.com/#section/Platforms-and-Subaccounts/Creating-Subaccounts",
+  "Platforms-and-Subaccounts/Credentialing-Subaccounts": "https://developer.yardstik.com/#section/Platforms-and-Subaccounts/Credentialing-Subaccounts",
+  "Driver-License-Validation": "https://developer.yardstik.com/#section/Driver-License-Validation",
+  "Driver-License-Validation/How-the-Number-is-Read": "https://developer.yardstik.com/#section/Driver-License-Validation/How-the-Number-is-Read",
+  "Driver-License-Validation/Error-Responses": "https://developer.yardstik.com/#section/Driver-License-Validation/Error-Responses",
+  "Driver-License-Validation/Accepted-Formats": "https://developer.yardstik.com/#section/Driver-License-Validation/Accepted-Formats",
+  "Pagination": "https://developer.yardstik.com/#section/Pagination",
+  "Pagination/Standard-Request": "https://developer.yardstik.com/#section/Pagination/Standard-Request",
+  "Pagination/Standard-Response": "https://developer.yardstik.com/#section/Pagination/Standard-Response",
+  "Filter-and-Sort": "https://developer.yardstik.com/#section/Filter-and-Sort",
+  "Filter-and-Sort/Filtering": "https://developer.yardstik.com/#section/Filter-and-Sort/Filtering",
+  "Filter-and-Sort/Sorting": "https://developer.yardstik.com/#section/Filter-and-Sort/Sorting",
+  "Errors": "https://developer.yardstik.com/#section/Errors",
+  "Errors/Bad-Request": "https://developer.yardstik.com/#section/Errors/Bad-Request",
+  "Errors/Unauthorized": "https://developer.yardstik.com/#section/Errors/Unauthorized",
+  "Errors/Forbidden": "https://developer.yardstik.com/#section/Errors/Forbidden",
+  "Errors/Not-Found": "https://developer.yardstik.com/#section/Errors/Not-Found",
+  "Errors/Unprocessable-Entity": "https://developer.yardstik.com/#section/Errors/Unprocessable-Entity",
+  "Errors/Internal-Server-Error": "https://developer.yardstik.com/#section/Errors/Internal-Server-Error",
+  "Embeddable-Views": "https://developer.yardstik.com/#section/Embeddable-Views",
+  "Embeddable-Views/Installation": "https://developer.yardstik.com/#section/Embeddable-Views/Installation",
+  "Embeddable-Views/Getting-Started": "https://developer.yardstik.com/#section/Embeddable-Views/Getting-Started",
+  "Embeddable-Views/Available-Views": "https://developer.yardstik.com/#section/Embeddable-Views/Available-Views",
+  "Embeddable-Views/Creating-an-Instance-of-an-Available-View": "https://developer.yardstik.com/#section/Embeddable-Views/Creating-an-Instance-of-an-Available-View",
+  "Embeddable-Views/CandidateReportIframe": "https://developer.yardstik.com/#section/Embeddable-Views/CandidateReportIframe",
+  "Embeddable-Views/AccountDisclosureIframe": "https://developer.yardstik.com/#section/Embeddable-Views/AccountDisclosureIframe",
+  "Embeddable-Views/Obtaining-JWT": "https://developer.yardstik.com/#section/Embeddable-Views/Obtaining-JWT",
+  "Embeddable-Views/Shared-Methods-For-Use-By-Parent-Page": "https://developer.yardstik.com/#section/Embeddable-Views/Shared-Methods-For-Use-By-Parent-Page",
+  "Embeddable-Views/Message-Events": "https://developer.yardstik.com/#section/Embeddable-Views/Message-Events"
+ },
+ "webhooks": [
+  [
+   "candidate.created",
+   "a candidate is successfully created"
+  ],
+  [
+   "candidate.updated",
+   "a candidate is updated, e.g. name has changed"
+  ],
+  [
+   "candidate.deleted",
+   "a candidate is deleted"
+  ],
+  [
+   "candidate.consented",
+   "a candidate submits signed legal docs, including consent to a background check"
+  ],
+  [
+   "candidate.paid",
+   "a candidate successfully completes payment (only applies in scenarios where the candidate is responsible to pay for their report)"
+  ],
+  [
+   "transaction.created",
+   "a payment transaction is created"
+  ],
+  [
+   "transaction.updated",
+   "a payment transaction is updated"
+  ],
+  [
+   "transaction.deleted",
+   "a payment transaction is deleted"
+  ],
+  [
+   "invitation.created",
+   "an invitation (and its corresponding report) is successfully created"
+  ],
+  [
+   "invitation.updated",
+   "an invitation to a report is updated, e.g. an expired invitation is refreshed"
+  ],
+  [
+   "invitation.deleted",
+   "an invitation to a report is deleted"
+  ],
+  [
+   "report.created",
+   "a report is successfully created"
+  ],
+  [
+   "report.updated",
+   "a report is updated, e.g. the [report status](#section/Report-Lifecycle/Report-Statuses) has changed _Note: this is likely the most important event type to listen for, as it sends lots of important up…"
+  ],
+  [
+   "report.completed",
+   "a report reaches one of the \"done\" [statuses](#section/Report-Lifecycle/Report-Statuses) _Note: if you don't want to be notified of every report update, but you want to know when each report is comple…"
+  ],
+  [
+   "report.submitted",
+   "a report is submitted (the candidate provides all required data)"
+  ],
+  [
+   "report.deleted",
+   "a report is deleted"
+  ],
+  [
+   "monitor.created",
+   "a monitor is created"
+  ],
+  [
+   "monitor.updated",
+   "a monitor is updated"
+  ],
+  [
+   "monitor.deleted",
+   "a monitor is deleted"
+  ],
+  [
+   "monitor_record.created",
+   "a monitor returns a new record about one of your candidates"
+  ],
+  [
+   "monitor_record.updated",
+   "a monitor record is updated"
+  ],
+  [
+   "monitor_record.deleted",
+   "a record a monitor returned about one of your candidates is deleted"
+  ],
+  [
+   "account.updated",
+   "your account is updated"
+  ],
+  [
+   "sub_account.active",
+   "a subaccount is activated by the Yardstik team"
+  ]
+ ]
+}

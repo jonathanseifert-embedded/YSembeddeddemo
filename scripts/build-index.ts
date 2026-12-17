@@ -199,6 +199,20 @@ const knowledge = {
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(knowledge, null, 1));
+
+// Slim data for the integration builder (also bundled into the standalone HTML file).
+const builderData = {
+  swagger_title: spec.info.title,
+  swagger_version: spec.info.version,
+  servers: spec.servers,
+  operations: Object.fromEntries(ops.map((o) => [o.operationId, o.docs_url])),
+  sections: Object.fromEntries(sections.map((s) => [s.id, s.url])),
+  webhooks: webhookRows.map((l) => {
+    const m = /^- ([^:]+): (.*)$/.exec(l)!;
+    return [m[1], m[2]];
+  }),
+};
+fs.writeFileSync(path.join(path.dirname(OUT), "builder-data.json"), JSON.stringify(builderData, null, 1));
 console.log(
   `Wrote ${path.relative(ROOT, OUT)}: ${ops.length} operations, ${sections.length} doc sections, ${webhookRows.length} webhook types`,
 );

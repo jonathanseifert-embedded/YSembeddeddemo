@@ -28,6 +28,16 @@ npm run test:builder
 
 The test checks that each level lists exactly its own endpoints and none of the others', that undocumented combinations are blocked, that every docs link exists in the spec, that no price appears, and that the PDFs contain no unrenderable characters.
 
+### Standalone HTML file
+
+`dist/yardstik-integration-builder.html` is the same builder as one self-contained file (about 1.6 MB: the page, styles, logo and PDF engine are all inside it). People can open it straight from their computer, receive it by email, or you can host it anywhere as a static file. It works offline; with internet access it also loads the Oswald and Roboto fonts.
+
+Rebuild it after changing any source or builder content:
+
+```bash
+npm run standalone
+```
+
 ## AI advisor
 
 A one-page, shareable chat that helps prospects and partners choose a Yardstik integration level (**Connect**, **Embed** or **Build**) and see what building it involves. Visitors answer three quick questions or describe their build (optionally with screenshots), and get a recommendation grounded only in Yardstik's implementation guides and API reference.
@@ -42,6 +52,7 @@ A one-page, shareable chat that helps prospects and partners choose a Yardstik i
 app/page.tsx              Integration builder (no key needed)
 app/builder/              Builder preview and PDF layout
 lib/builder/              Builder content (document.ts), types, inline markup
+standalone/, scripts/build-standalone.ts   Bundles the builder into dist/yardstik-integration-builder.html
 app/advisor/page.tsx      Chat UI: access gate, intake chips, free text, attachments, streaming, choice buttons
 app/advisor/client-utils.ts  Intake questions, in-browser image downscaling, [[choices: …]] parsing
 app/api/unlock/route.ts   Checks the access code, sets a signed httpOnly cookie (7 days)

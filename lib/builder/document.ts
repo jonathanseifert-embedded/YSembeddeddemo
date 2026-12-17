@@ -1,26 +1,26 @@
 /**
  * Assembles an implementation document for the options a visitor picks.
  * All wording comes from sources/guides/*.md, sources/decisions.md, sources/white-label.md
- * and the API spec (via lib/generated/knowledge.json). Keep it in step with those files.
+ * and the API spec (via lib/generated/builder-data.json). Keep it in step with those files.
  */
-import knowledge from "../generated/knowledge.json";
+import data from "../generated/builder-data.json";
 import type { Block, BuiltDocument, Section, Selection } from "./types";
 
 const DOCS = "https://developer.yardstik.com";
-const STAGING = (knowledge.generated_from.servers.find((s: { url: string }) => /staging/.test(s.url)) ?? { url: "" }).url;
-const PRODUCTION = (knowledge.generated_from.servers.find((s: { url: string }) => !/staging/.test(s.url)) ?? { url: "" }).url;
+const STAGING = (data.servers.find((s: { url: string }) => /staging/.test(s.url)) ?? { url: "" }).url;
+const PRODUCTION = (data.servers.find((s: { url: string }) => !/staging/.test(s.url)) ?? { url: "" }).url;
 
 /** Docs link for an operationId, checked against the API spec. */
 function op(id: string): string {
-  const o = knowledge.lookup.operations.find((x) => x.operationId === id);
-  if (!o) throw new Error(`Unknown operationId ${id}`);
-  return o.docs_url;
+  const url = (data.operations as Record<string, string>)[id];
+  if (!url) throw new Error(`Unknown operationId ${id}`);
+  return url;
 }
 /** Docs link for a long-form section id, checked against the API spec. */
 function sec(id: string): string {
-  const s = knowledge.lookup.sections.find((x) => x.id === id);
-  if (!s) throw new Error(`Unknown doc section ${id}`);
-  return s.url;
+  const url = (data.sections as Record<string, string>)[id];
+  if (!url) throw new Error(`Unknown doc section ${id}`);
+  return url;
 }
 
 export const OPTION_TEXT = {
@@ -593,7 +593,7 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
   sections.push({
     id: "api",
     title: "6. API calls in order",
-    source: `${G}; API reference (${knowledge.generated_from.swagger_title} ${knowledge.generated_from.swagger_version})`,
+    source: `${G}; API reference (${data.swagger_title} ${data.swagger_version})`,
     blocks: apiBlocks,
   });
 
@@ -612,11 +612,7 @@ export function buildDocument(s: Selection, today = new Date()): BuiltDocument {
           type: "table",
           head: ["Event", "Published when"],
           widths: [30, 70],
-          rows: knowledge.prompt.webhooks
-            .split("\n")
-            .map((l) => /^- ([^:]+): (.*)$/.exec(l))
-            .filter((m): m is RegExpExecArray => Boolean(m))
-            .map((m) => [`\`${m[1]}\``, m[2]]),
+          rows: (data.webhooks as string[][]).map(([name, what]) => [`\`${name}\``, what]),
         },
       ],
     });
